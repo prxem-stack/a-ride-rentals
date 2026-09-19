@@ -20,4 +20,8 @@ Set DATABASE_URL privately in the server environment and run `npm run db:migrate
 
 Mobile build and TypeScript check pass. 18 tests pass, including pricing, overlap rules, password hashing, payment signature validation and HTTP refusal of unauthorized admin access. Tests do not prove real Postgres/payment integration. The updated web preview is available locally. The new connected version has not been installed on a phone; a previous iPhone build was installed earlier.
 
-**Not yet live:** no database connection credential, Razorpay keys or public Render deployment. No Android APK yet. Bookings stay disabled. See [deployment and remaining scope](server/DEPLOYMENT.md) for the exact release gates and missing delivery/refund/deposit/extension/photo workflows.
+**Not yet live:** no database connection credential, Razorpay keys or public Render deployment. Android native project is added; no APK built yet. Bookings stay disabled. See [deployment and remaining scope](server/DEPLOYMENT.md) for the exact release gates and missing delivery/refund/deposit/extension/photo workflows.
+
+Private local credential entry: `npm run setup:private`, then open http://127.0.0.1:5186/. This saves a verified connection in the ignored `.env.server.local` file. Do not deploy the setup server.
+
+GitHub source: https://github.com/prxem-stack/a-ride-rentals (private). No Render service has been deployed.

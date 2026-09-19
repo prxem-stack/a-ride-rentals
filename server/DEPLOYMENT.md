@@ -10,7 +10,7 @@ The already-applied Supabase `public.rental_*` schema remains untouched. `server
 
 ## Deployment
 
-1. Create a dedicated private GitHub repository and push this app, excluding ignored secrets and generated artifacts. Do not use another app's repository.
+1. Use the dedicated private `prxem-stack/a-ride-rentals` GitHub repository and push this app, excluding ignored secrets and generated artifacts. Do not use another app's repository.
 2. Create the free Render web service from `render.yaml`. No custom domain required. The same service serves customer UI and `/admin`.
 3. Put the real Supabase Session Pooler URL in the secret `DATABASE_URL` field. Get it from Supabase Connect (do not guess pooler host). URL-encode the database password. TLS verification remains enabled; if a private CA is needed, provide it with NODE_EXTRA_CA_CERTS, never disable TLS in production.
 4. Set ALLOWED_ORIGINS to the exact Render URL, `capacitor://localhost` for iOS and `https://localhost` for Android, comma-separated. Add local development origins only for local testing.
@@ -25,8 +25,8 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 
 ## Still required before full requested scope is complete
 
-- Real DB/hosting credentials, separate GitHub repository, deployment and full integration tests against Postgres.
-- Android project/signing/APK, new iOS build/install after API URL is live.
+- Real DB/hosting credentials, deployment and full integration tests against Postgres.
+- Android signing/APK, new iOS build/install after API URL is live.
 - Delivery zones/fees and tracking, paid cancellation/refund workflow, deposits/deductions, rental extensions, vehicle condition photos, notification delivery, agreed business policies/support contact, secure document retention/deletion process.
 - Uploaded JPEG/PNG files are stored privately in Postgres, capped at 5 MB. Capacity/retention and malware scanning need production review. This service does not publish documents through Supabase Data API.
 - Requested reservations do not currently expire automatically; owner must review/cancel unused requests.
