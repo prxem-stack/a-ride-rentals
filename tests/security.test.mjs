@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {phone,password,hashPassword,verifyPassword,token,digest,signature,quote,imageType} from '../server/security.mjs';
+test('phone normalization rejects arbitrary strings and preserves one Indian account identity',()=>{assert.equal(phone('8210884486'),phone('+91 82108 84486'));for(const p of ['123','user@example.com','+448210884486','+910000000000'])assert.throws(()=>phone(p))});
+test('password hashes are salted and reject wrong passwords',async()=>{const p='Rider-test-strong-123';const a=await hashPassword(p),b=await hashPassword(p);assert.notEqual(a,b);assert.equal(await verifyPassword(p,a),true);assert.equal(await verifyPassword('wrong-password',a),false);assert.equal(await verifyPassword('x'.repeat(129),a),false);assert.throws(()=>password('short'))});
+test('session and recovery values are random, stored as digest only',()=>{const a=token();assert.equal(a.length,43);assert.notEqual(a,token());assert.equal(digest(a).length,64);assert.notEqual(a,digest(a))});
+test('Razorpay signatures fail closed on missing secrets, malformed signatures and altered bodies',()=>{const secret='test-secret';const body='order_test|pay_test';const sig=createHmac('sha256',secret).update(body).digest('hex');assert.equal(signature(body,sig,secret),true);assert.equal(signature(body+'x',sig,secret),false);assert.equal(signature(body,sig,undefined),false);assert.equal(signature(body,'x',secret),false)});
+test('server pricing accepts only actual offered packages',()=>{const bike={six:40000,daily:70000};assert.equal(quote(bike,6),40000);assert.equal(quote(bike,24),70000);assert.equal(quote({six:null,daily:250000},24),250000);for(const h of [0,-6,6.5,12,'6',Infinity])assert.throws(()=>quote(bike,h));assert.throws(()=>quote({six:null,daily:250000},6))});
+test('document format comes from bytes not filename or client MIME',()=>{assert.equal(imageType(Buffer.from([255,216,255,224])),'image/jpeg');assert.equal(imageType(Buffer.from([137,80,78,71,13,10,26,10])),'image/png');assert.throws(()=>imageType(Buffer.from('<script>alert(1)</script>')))});

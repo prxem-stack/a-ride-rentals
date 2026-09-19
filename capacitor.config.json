@@ -1,0 +1,12 @@
+{
+  "appId": "in.prxem.neonride",
+  "appName": "A-ride rentals",
+  "webDir": "mobile-dist",
+  "backgroundColor": "#080b14",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#080b14",
+    "zoomEnabled": false
+  },
+  "zoomEnabled": false
+}

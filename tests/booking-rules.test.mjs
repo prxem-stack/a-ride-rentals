@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {available,extension,depositRefund,transition,overlaps} from '../lib/booking-rules.ts';
+const booking={id:'b1',vehicleId:'ktm',start:100,end:200,status:'confirmed'};
+test('overlaps rejected, adjacent bookings allowed',()=>{assert.equal(available('ktm',{start:150,end:250},[booking],[]),false);assert.equal(available('ktm',{start:200,end:300},[booking],[]),true);assert.equal(available('scooty',{start:150,end:250},[booking],[]),true);});
+test('maintenance blocks rental availability',()=>assert.equal(available('ktm',{start:200,end:300},[],[{vehicleId:'ktm',start:250,end:350}]),false));
+test('cancelled bookings release availability',()=>assert.equal(available('ktm',{start:100,end:200},[{...booking,status:'cancelled'}],[]),true));
+test('extension excludes current booking and rejects next booking conflict',()=>{assert.deepEqual(extension(booking,250,[booking],[]),{start:100,end:250});assert.throws(()=>extension(booking,350,[booking,{...booking,id:'b2',start:300,end:400}],[]));assert.throws(()=>extension({...booking,status:'cancelled'},250,[],[]));});
+test('deposit refunds cannot exceed balance or use fractional/negative money',()=>{assert.equal(depositRefund(100000,20000,10000,30000).remaining,40000);for(const refund of [70001,-1,0.1,Infinity])assert.throws(()=>depositRefund(100000,20000,10000,refund));});
+test('confirmation requires identity approval and captured payment',()=>{assert.throws(()=>transition('requested','confirmed',{identityApproved:true,paymentCaptured:false}));assert.equal(transition('requested','confirmed',{identityApproved:true,paymentCaptured:true}),'confirmed');});
+test('handover and return gates cannot be skipped',()=>{assert.throws(()=>transition('confirmed','completed',{}));assert.throws(()=>transition('confirmed','active',{}));assert.throws(()=>transition('active','completed',{}));assert.equal(transition('active','completed',{returnRecorded:true}),'completed');});
+test('malformed intervals rejected',()=>{assert.throws(()=>overlaps({start:NaN,end:200},booking));assert.throws(()=>overlaps({start:300,end:200},booking));});
