@@ -1,8 +1,9 @@
 import pg from 'pg';
+import {databaseOptions} from './database.mjs';
 import {readFile} from 'node:fs/promises';
 import {phone} from './security.mjs';
 if(!process.env.DATABASE_URL)throw Error('Set DATABASE_URL privately in the environment.');
-const db=new pg.Client({connectionString:process.env.DATABASE_URL,ssl:process.env.DB_SSL==='disable'?false:{rejectUnauthorized:true}});
+const db=new pg.Client(databaseOptions(process.env.DATABASE_URL,{local:process.env.DB_SSL==='disable'}));
 await db.connect();
 try{
  if(process.argv[2]==='migrate'){await db.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));console.log('A-ride schema is ready.');}

@@ -1,7 +1,11 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE SCHEMA IF NOT EXISTS aride;
-REVOKE ALL ON SCHEMA aride FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SCHEMA aride FROM PUBLIC;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN EXECUTE 'REVOKE ALL ON SCHEMA aride FROM anon'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN EXECUTE 'REVOKE ALL ON SCHEMA aride FROM authenticated'; END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS aride.users (
  id uuid PRIMARY KEY, phone text UNIQUE NOT NULL, name text NOT NULL,
  password text NOT NULL, recovery_hash text NOT NULL, role text NOT NULL DEFAULT 'customer' CHECK(role IN ('customer','admin')),
@@ -53,5 +57,9 @@ CREATE TABLE IF NOT EXISTS aride.services (
  admin_note text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS services_one_open ON aride.services(booking_id,kind) WHERE status IN ('requested','accepted','on_the_way','arrived');
-REVOKE ALL ON ALL TABLES IN SCHEMA aride FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA aride FROM PUBLIC;
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA aride FROM anon'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA aride FROM authenticated'; END IF;
+END $$;
 COMMIT;
