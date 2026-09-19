@@ -26,7 +26,7 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 ## Still required before full requested scope is complete
 
 - Real DB/hosting credentials, deployment and full integration tests against Postgres.
-- Android signing/APK, new iOS build/install after API URL is live.
+- Android debug APK built; release signing and device validation pending. New iOS build/install after API URL is live.
 - Automated delivery zones/fees (manual service requests and status tracking are implemented), paid cancellation/refund workflow, deposits/deductions, rental extensions, vehicle condition photos, notification delivery, agreed business policies/support contact, secure document retention/deletion process.
 - Uploaded JPEG/PNG files are stored privately in Postgres, capped at 5 MB. Capacity/retention and malware scanning need production review. This service does not publish documents through Supabase Data API.
 - Requested reservations do not currently expire automatically; owner must review/cancel unused requests.
