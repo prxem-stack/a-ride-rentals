@@ -6,7 +6,7 @@ if(process.env.ARIDE_INTEGRATION_TEST!=='1')throw Error('Set ARIDE_INTEGRATION_T
 const db=new pg.Client(databaseOptions(process.env.DATABASE_URL));await db.connect();
 const phone='9'+String(randomBytes(4).readUInt32BE()%1000000000).padStart(9,'0');
 const password=randomBytes(24).toString('base64url');let userId;
-async function request(path,body,token,method=body?'POST':'GET'){const r=await fetch('http://127.0.0.1:5185/api'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});return {status:r.status,data:await r.json()}}
+async function request(path,body,token,method=body?'POST':'GET'){const r=await fetch((process.env.API_BASE_URL||'http://127.0.0.1:5185')+'/api'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});return {status:r.status,data:await r.json()}}
 try{
  const sign=await request('/auth/signup',{phone,password,name:'Disposable integration test'});assert.equal(sign.status,201);userId=sign.data.user.id;assert.equal(sign.data.user.role,'customer');
  const login=await request('/auth/login',{phone,password});assert.equal(login.status,200);assert.equal(login.data.user.id,userId);

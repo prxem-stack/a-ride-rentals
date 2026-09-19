@@ -4,15 +4,15 @@ The mobile/web UI and owner panel use `server/index.mjs`. The former Cloudflare/
 
 ## Current release boundary
 
-The UI builds. Authentication, booking, private document and admin endpoints are implemented. No real database credentials or Razorpay keys are configured locally. Therefore no real signup/payment/booking flow or public service is verified. Do not describe this as a live release.
+Verified 2026-09-19: Neon PostgreSQL private aride schema is applied and the Render free service is live at https://a-ride-rentals.onrender.com. Public signup/login/recovery, session revocation, customer/admin isolation and real database overlap exclusion passed. Payment and reservations are disabled. Owner account assignment and real pickup addresses remain outstanding.
 
-The already-applied Supabase `public.rental_*` schema remains untouched. `server/schema.sql` creates a separate private `aride` schema for app-owned phone/password accounts. It is NOT yet applied remotely. Supabase Auth Phone/Twilio is not used. No SMS credentials needed.
+Supabase Auth is not used. Phone/password accounts are owned by this API; no SMS credentials are needed.
 
 ## Deployment
 
 1. Use the dedicated private `prxem-stack/a-ride-rentals` GitHub repository and push this app, excluding ignored secrets and generated artifacts. Do not use another app's repository.
 2. Create the free Render web service from `render.yaml`. No custom domain required. The same service serves customer UI and `/admin`.
-3. Put the real Supabase Session Pooler URL in the secret `DATABASE_URL` field. Get it from Supabase Connect (do not guess pooler host). URL-encode the database password. TLS verification remains enabled; if a private CA is needed, provide it with NODE_EXTRA_CA_CERTS, never disable TLS in production.
+3. Put the real Neon pooled PostgreSQL URL in the secret `DATABASE_URL` field. Get it from Neon Connect (do not guess pooler host). URL-encode the database password. TLS verification remains enabled; if a private CA is needed, provide it with NODE_EXTRA_CA_CERTS, never disable TLS in production.
 4. Set ALLOWED_ORIGINS to the exact Render URL, `capacitor://localhost` for iOS and `https://localhost` for Android, comma-separated. Add local development origins only for local testing.
 5. Keep BOOKINGS_ENABLED=false until physical pickup addresses, owner contact, cancellation/refund policy, document retention policy, operating permissions and payment setup are agreed. Admin can manage listed fleet and activate confirmed location addresses.
 6. Owner creates a normal account and privately saves recovery code. Independently verify that account, then set ADMIN_USER_ID and ADMIN_PHONE privately and run `npm run admin:assign`. Phone alone never grants admin.
@@ -25,8 +25,8 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 
 ## Still required before full requested scope is complete
 
-- Real DB/hosting credentials, deployment and full integration tests against Postgres.
-- Android debug APK built; release signing and device validation pending. New iOS build/install after API URL is live.
+- Broader live booking/document/admin workflow verification after owner setup and real business settings.
+- Android debug APK built; release signing and device validation pending. iOS 0.3.0 build 6 builds with the live API URL; installation failed because the device was unavailable.
 - Automated delivery zones/fees (manual service requests and status tracking are implemented), paid cancellation/refund workflow, deposits/deductions, rental extensions, vehicle condition photos, notification delivery, agreed business policies/support contact, secure document retention/deletion process.
 - Uploaded JPEG/PNG files are stored privately in Postgres, capped at 5 MB. Capacity/retention and malware scanning need production review. This service does not publish documents through Supabase Data API.
 - Requested reservations do not currently expire automatically; owner must review/cancel unused requests.
@@ -36,7 +36,7 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 
 `npm test`, `npm run mobile:build`, `npm run server:dev`, `npm run db:migrate`, `npm run admin:assign`.
 
-Supabase connection reference: https://supabase.com/docs/guides/database/connecting-to-postgres
+Neon project: wild-pond-32000773; branch production. Render service: srv-dancv8mk1f9s738agk1g. Never commit the connection string.
 Razorpay integration reference: https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/
 
 Recent changes: /api/availability returns only aggregate vehicle availability, never customer details. aride.services stores private booking-owned logistics requests; one open request per booking/service kind. Apply npm run db:migrate before using these routes. PAYMENTS_ENABLED defaults to false; the payment feature must be explicitly enabled after payment work resumes.
