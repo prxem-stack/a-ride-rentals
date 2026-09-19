@@ -1,0 +1,8 @@
+import React,{useEffect,useState} from 'react';
+import {api,date} from './api';
+export default function ServiceRequest({bookingId}:{bookingId:string}){
+ const [rows,setRows]=useState<any[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const load=async()=>setRows((await api('/bookings/'+bookingId+'/service')).requests);
+ useEffect(()=>{load().catch(e=>setError(e.message))},[bookingId]);
+ return <details className="nr-service"><summary>Pickup / return collection</summary><p>Request doorstep delivery or return collection. Service area, timing and any fee need agreement with the owner. Sending a request does not confirm the service.</p>{error&&<p role="alert">{error}</p>}{rows.map(r=><article className="nr-summary" key={r.id}><strong>{r.kind==='delivery'?'Vehicle delivery':'Return collection'}</strong><p>{r.status.replaceAll('_',' ')} · {date(r.updated_at)}</p><p>{r.address}</p>{r.admin_note&&<p>{r.admin_note}</p>}</article>)}<form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form);setBusy(true);setError('');try{await api('/bookings/'+bookingId+'/service','POST',{kind:f.get('kind'),address:f.get('address'),note:f.get('note')});await load();form.reset()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}}><label>Service<select name="kind"><option value="delivery">Vehicle delivery</option><option value="collection">Return collection</option></select></label><label>Full address<textarea name="address" minLength={10} maxLength={500} required autoComplete="street-address"/></label><label>Landmark / preferred timing<input name="note" maxLength={500}/></label><button className="nr-primary" disabled={busy}>{busy?'Sending…':'Send service request'}</button></form></details>
+}

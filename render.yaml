@@ -13,6 +13,8 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false
+      - key: PAYMENTS_ENABLED
+        value: false
       - key: BOOKINGS_ENABLED
         value: false
       - key: RAZORPAY_KEY_ID

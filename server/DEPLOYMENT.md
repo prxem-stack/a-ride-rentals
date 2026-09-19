@@ -27,7 +27,7 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 
 - Real DB/hosting credentials, deployment and full integration tests against Postgres.
 - Android signing/APK, new iOS build/install after API URL is live.
-- Delivery zones/fees and tracking, paid cancellation/refund workflow, deposits/deductions, rental extensions, vehicle condition photos, notification delivery, agreed business policies/support contact, secure document retention/deletion process.
+- Automated delivery zones/fees (manual service requests and status tracking are implemented), paid cancellation/refund workflow, deposits/deductions, rental extensions, vehicle condition photos, notification delivery, agreed business policies/support contact, secure document retention/deletion process.
 - Uploaded JPEG/PNG files are stored privately in Postgres, capped at 5 MB. Capacity/retention and malware scanning need production review. This service does not publish documents through Supabase Data API.
 - Requested reservations do not currently expire automatically; owner must review/cancel unused requests.
 - Browser sessions use sessionStorage and sign-in is required after session loss. No persistent native credential storage is implemented.
@@ -38,3 +38,5 @@ Phone/password signup, login, single-use recovery-code reset, logout, profile/na
 
 Supabase connection reference: https://supabase.com/docs/guides/database/connecting-to-postgres
 Razorpay integration reference: https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/
+
+Recent changes: /api/availability returns only aggregate vehicle availability, never customer details. aride.services stores private booking-owned logistics requests; one open request per booking/service kind. Apply npm run db:migrate before using these routes. PAYMENTS_ENABLED defaults to false; the payment feature must be explicitly enabled after payment work resumes.

@@ -46,5 +46,12 @@ CREATE TABLE IF NOT EXISTS aride.audit (
 );
 INSERT INTO aride.vehicles VALUES ('ktm','KTM','Bike',40000,70000,true),('apache','TVS Apache','Bike',40000,70000,false),('scooty','Scooty','Scooty',40000,70000,true),('elantra','Hyundai Elantra','Car',null,250000,true) ON CONFLICT DO NOTHING;
 INSERT INTO aride.locations(id,name) VALUES ('shanghai','Shanghai'),('brussels','Brussels'),('bochum','Bochum'),('rimni','Rimni') ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS aride.services (
+ id uuid PRIMARY KEY, booking_id uuid NOT NULL REFERENCES aride.bookings(id),
+ kind text NOT NULL CHECK(kind IN ('delivery','collection')), address text NOT NULL, note text NOT NULL DEFAULT '',
+ status text NOT NULL DEFAULT 'requested' CHECK(status IN ('requested','accepted','rejected','cancelled','on_the_way','arrived','completed')),
+ admin_note text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS services_one_open ON aride.services(booking_id,kind) WHERE status IN ('requested','accepted','on_the_way','arrived');
 REVOKE ALL ON ALL TABLES IN SCHEMA aride FROM PUBLIC, anon, authenticated;
 COMMIT;
